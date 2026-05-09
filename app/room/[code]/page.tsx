@@ -232,21 +232,81 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
     /* ── Finished ──────────────────────────────────────────────── */
     if (room.status === "finished") {
         const winColor = room.winner as TeamColor | null;
+        const didIWin = !!myTeam && myTeam === room.winner;
+        const finishedLockedSet = new Set(room.locked ?? []);
+
         return (
-            <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, background: "var(--cream)" }}>
-                <div className="brand">
-                    <span className="mark" />
-                    <h1 className="serif">Sequence <em>Online</em></h1>
+            <div style={{
+                minHeight: "100vh",
+                display: "grid",
+                gridTemplateColumns: "400px 1fr",
+                background: "var(--cream)",
+            }}>
+                {/* Left: result panel */}
+                <div style={{
+                    display: "flex", flexDirection: "column", justifyContent: "center",
+                    padding: "60px 48px",
+                    borderRight: "1px solid var(--line)",
+                }}>
+                    <div className="brand" style={{ marginBottom: 40 }}>
+                        <span className="mark" />
+                        <h1 className="serif" style={{ fontSize: 22, margin: 0 }}>Sequence <em>Online</em></h1>
+                    </div>
+
+                    <p className="serif" style={{ fontSize: 52, margin: "0 0 10px", lineHeight: 1, letterSpacing: "-0.02em" }}>
+                        Game Over
+                    </p>
+
+                    <p style={{
+                        fontSize: 30, fontWeight: 700, margin: "0 0 6px",
+                        color: winColor ? `var(--${winColor})` : "var(--ink)",
+                    }}>
+                        {myTeam ? (didIWin ? "You Won!" : "You Lost.") : `${room.winner} team wins!`}
+                    </p>
+
+                    <p style={{ fontSize: 14, color: "var(--ink-mute)", margin: "0 0 40px", textTransform: "capitalize" }}>
+                        {room.winner} team wins the game
+                    </p>
+
+                    {isCreator ? (
+                        <button
+                            className="btn primary"
+                            onClick={handlePlayAgain}
+                            style={{ alignSelf: "flex-start", height: 42, paddingInline: 24, fontSize: 14, borderRadius: 10 }}
+                        >
+                            Play Again
+                        </button>
+                    ) : (
+                        <p style={{ color: "var(--ink-mute)", fontSize: 13 }}>
+                            Waiting for host to start a new game…
+                        </p>
+                    )}
                 </div>
-                <p className="serif" style={{ fontSize: 36, margin: 0 }}>Game Over</p>
-                <p style={{ fontSize: 22, fontWeight: 600, margin: 0, textTransform: "capitalize", color: winColor ? `var(--${winColor})` : "var(--ink)" }}>
-                    {room.winner} team wins!
-                </p>
-                {isCreator ? (
-                    <button className="btn primary" onClick={handlePlayAgain}>Play Again</button>
-                ) : (
-                    <p style={{ color: "var(--ink-mute)", fontSize: 13 }}>Waiting for host to start a new game…</p>
-                )}
+
+                {/* Right: final board */}
+                <div style={{ display: "grid", placeItems: "center", padding: "32px", overflow: "auto" }}>
+                    <div>
+                        <p style={{
+                            fontSize: 11, fontWeight: 500, letterSpacing: ".1em", textTransform: "uppercase",
+                            color: "var(--ink-mute)", textAlign: "center", marginBottom: 12,
+                            fontFamily: "var(--font-geist-mono, monospace)",
+                        }}>
+                            Final Board
+                        </p>
+                        <GameBoard
+                            squares={BOARD_LAYOUT.map((_, index) => ({
+                                index,
+                                card: BOARD_LAYOUT[index],
+                                chip: chips[index] ?? null,
+                                locked: finishedLockedSet.has(index),
+                            }))}
+                            selectedCard={null}
+                            onSquareClick={() => {}}
+                            highlightMode={null}
+                            myTeam={myTeam}
+                        />
+                    </div>
+                </div>
             </div>
         );
     }

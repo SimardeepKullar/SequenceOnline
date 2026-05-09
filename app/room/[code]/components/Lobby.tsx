@@ -43,7 +43,9 @@ export default function Lobby({ code, players, isCreator, creatorId }: LobbyProp
         const remainingDeck = [...deck];
 
         for (const player of players) {
-            const hand = remainingDeck.splice(0, handSize);
+            // START OFF WITH ALL JACKS
+            //const hand = remainingDeck.splice(0, handSize);
+            const hand = Array(handSize).fill("JD"); // TEST: all wild jacks
             await updateDoc(doc(db, "rooms", code, "players", player.uid), { hand });
         }
 
